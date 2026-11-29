@@ -226,9 +226,16 @@ export class TCGdexAdapter implements ApiInterface {
 		language = "en",
 	): Promise<Array<PokeCardMini> | null> {
 		try {
-			const url = `https://api.tcgdex.net/v2/${language}/cards?name=${name}`;
+			// H5: `language` comes from the lang cookie / Accept-Language header and
+			// `name` from the query string. Never interpolate them raw into the
+			// upstream URL: only a bare 2-letter language code may appear in the
+			// path, and URLSearchParams encodes `name`, so neither can inject extra
+			// path segments or query parameters. The host stays fixed (no SSRF).
+			const safeLanguage = /^[a-z]{2}$/.test(language) ? language : "en";
+			const url = new URL(`https://api.tcgdex.net/v2/${safeLanguage}/cards`);
+			url.searchParams.set("name", name);
 
-			const response = await fetch(url);
+			const response = await fetch(url.href);
 			const data = await response.json();
 
 			// console.log("DATA", data);

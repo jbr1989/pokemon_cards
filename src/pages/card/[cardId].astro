@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { PokeCardHandler } from "../../handlers/PokeCardHandler";
+import { safeJsonLd } from "@/utils/safeJsonLd";
 
 import PathBanner from "../../components/PathBanner.astro";
 import ErrorMessage from "../../components/ErrorMessage.astro";
@@ -230,7 +231,7 @@ if (card == null || card == undefined) {
 
 { 
   card && (
-    <script type="application/ld+json" set:html={JSON.stringify(
+    <script type="application/ld+json" set:html={safeJsonLd(
       {
         "@context": "https://schema.org",
         "@type": "Product",

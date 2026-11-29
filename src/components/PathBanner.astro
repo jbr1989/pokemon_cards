@@ -1,4 +1,6 @@
 ---
+import { safeJsonLd } from "@/utils/safeJsonLd";
+
 const { card } = Astro.props;
 ---
 
@@ -60,7 +62,7 @@ const { card } = Astro.props;
 
 { 
   card && (
-    <script type="application/ld+json" set:html={JSON.stringify(
+    <script type="application/ld+json" set:html={safeJsonLd(
       {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",

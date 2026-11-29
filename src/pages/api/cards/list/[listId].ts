@@ -2,9 +2,18 @@ import type { APIRoute } from 'astro';
 import { PokeCardMiniHandler } from '../../../../handlers/PokeCardMiniHandler';
 import { UserListCardHandler } from '../../../../handlers/db/UserList/UserListCardHandler';
 import { UserListHandler } from '../../../../handlers/db/UserList/UserListHandler';
+import { getSessionUserId } from '../../../../utils/getSessionUserId';
 
-export const GET: APIRoute = async ({ params, url }) => {
+export const GET: APIRoute = async ({ params, url, request }) => {
   try {
+    const userId = await getSessionUserId(request);
+    if (userId === null) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
     const { listId } = params;
     const lang = url.searchParams.get('lang') || 'en';
 
@@ -19,6 +28,7 @@ export const GET: APIRoute = async ({ params, url }) => {
 
     const { list, error } = await UserListHandler.get({
         userListId: parseInt(listId as string, 0),
+        userId: userId,
     });
 
     if (error) {

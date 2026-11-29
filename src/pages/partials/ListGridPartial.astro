@@ -1,13 +1,17 @@
 ---
 import ListCardGrid from "../../components/list/ListCardGrid.astro";
 import { UserListHandler } from "../../handlers/db/UserList/UserListHandler";
+import { getSessionUserId } from "../../utils/getSessionUserId";
 
 export const partial = true;
 
 const listId = Astro.url.searchParams.get("list") || "0";
 
+const userId = (await getSessionUserId(Astro.request)) ?? 0;
+
 const { list, error } = await UserListHandler.get({
   userListId: parseInt(listId as string, 0),
+  userId,
 });
 
 // console.log("LIST", list);

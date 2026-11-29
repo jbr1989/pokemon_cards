@@ -1,10 +1,18 @@
 import type { APIRoute } from 'astro';
 import { UserListCardHandler } from '../../../handlers/db/UserList/UserListCardHandler';
 import { UserListHandler } from '../../../handlers/db/UserList/UserListHandler';
-import { getSession } from 'auth-astro/server';
+import { getSessionUserId } from '../../../utils/getSessionUserId';
 
 export const POST: APIRoute = async ({ request }) => {
   try {
+    const userId = await getSessionUserId(request);
+    if (userId === null) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
     const formData = await request.formData();
     const listId = formData.get('listId') as string;
     const name = formData.get('name') as string;
@@ -19,16 +27,13 @@ export const POST: APIRoute = async ({ request }) => {
       });
     }
 
-    const session = await getSession(request);
-    console.log("SESSION", session);
-
     console.log(`Adding list ${name} with type ${type}`);
 
     const { success, error } = await UserListHandler.add({
       userListId: listId,
       name: name,
       type: type,
-      userId: parseInt(session?.user?.id?.toString() || "0"),
+      userId: userId,
     });
 
     if (!success) {

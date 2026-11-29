@@ -6,9 +6,11 @@ export class UserListCardHandler extends PokeHandler {
 	static db = new TursoAdapter();
 
     static async get({
-        userListCardId = "0"
+        userListCardId = "0",
+        userId = 0
     }: {
-        userListCardId: string
+        userListCardId: string,
+        userId: number
     }): Promise<{ listCard: UserListCard | null, error: string | null }> {
 
         if(userListCardId=="") return { listCard: null, error: "User List Card ID not found" };
@@ -17,7 +19,7 @@ export class UserListCardHandler extends PokeHandler {
         let error: string | null = null;
 
         try{
-            listCard = await UserListCardHandler.db.getUserListCard(userListCardId);
+            listCard = await UserListCardHandler.db.getUserListCard(userListCardId, userId);
         }catch (e) {
             error = e.toString();
         }
@@ -34,7 +36,8 @@ export class UserListCardHandler extends PokeHandler {
         stamp = "",
         foil = "",
         type = "",
-        image = ""
+        image = "",
+        userId = 0
     }: {
         userListId: string,
         cardId: string,
@@ -44,7 +47,8 @@ export class UserListCardHandler extends PokeHandler {
         stamp: string,
         foil: string,
         type: string,
-        image: string
+        image: string,
+        userId: number
     }): Promise<{ success: boolean, error: string | null }> {
         let success = false;
         let error: string | null = null;
@@ -68,7 +72,7 @@ export class UserListCardHandler extends PokeHandler {
                 return { success: false, error: "Card not added" };
             }
 
-            if(!await UserListCardHandler.db.addUserListCard(userListId, cardId, lang, variant, stamp, foil, type, image)) {
+            if(!await UserListCardHandler.db.addUserListCard(userListId, cardId, lang, variant, stamp, foil, type, image, userId)) {
                 console.log("Card not added");
                 return { success: false, error: "Card not added" };
             }
@@ -91,7 +95,8 @@ export class UserListCardHandler extends PokeHandler {
         stamp = "",
         foil = "",
         type = "",
-        image = ""
+        image = "",
+        userId = 0
     }: {
         userListCardId: string,
         userListId: string,
@@ -102,7 +107,8 @@ export class UserListCardHandler extends PokeHandler {
         stamp: string,
         foil: string,
         type: string,
-        image: string
+        image: string,
+        userId: number
     }): Promise<{ success: boolean, error: string | null }> {
         let success = false;
         let error: string | null = null;
@@ -121,7 +127,7 @@ export class UserListCardHandler extends PokeHandler {
                 pokemonName = card_name.replace(/^(mega) /i, "").replace(/ (ex|v|vmax|v-max|vstar|v-star|v-astro)$/i, "");
             //console.log("POKEMON NAME", pokemonName);
 
-            let listCard = await UserListCardHandler.db.getUserListCard(userListCardId);
+            let listCard = await UserListCardHandler.db.getUserListCard(userListCardId, userId);
             //console.log("LIST CARD", listCard);
 
             if(listCard==null) return { success: false, error: "User List Card not found" };
@@ -131,7 +137,7 @@ export class UserListCardHandler extends PokeHandler {
                 return { success: false, error: "Card not added" };
             }
 
-            if(!await UserListCardHandler.db.updateUserListCard(userListCardId, userListId, cardId, lang, variant, stamp, foil, type, image)) {
+            if(!await UserListCardHandler.db.updateUserListCard(userListCardId, userListId, cardId, lang, variant, stamp, foil, type, image, userId)) {
                 console.log("Card not added");
                 return { success: false, error: "Card not added" };
             }
@@ -145,9 +151,11 @@ export class UserListCardHandler extends PokeHandler {
     }
 
     static async remove({
-        userListCardId = ""
+        userListCardId = "",
+        userId = 0
     }: {
-        userListCardId: string
+        userListCardId: string,
+        userId: number
     }): Promise<{ success: boolean, error: string | null }> {
         let success = false;
         let error: string | null = null;
@@ -155,7 +163,7 @@ export class UserListCardHandler extends PokeHandler {
         if(userListCardId=="") return { success: false, error: "User List Card ID not found" };
 
         try{
-            if(!await UserListCardHandler.db.removeUserListCard(userListCardId)) {
+            if(!await UserListCardHandler.db.removeUserListCard(userListCardId, userId)) {
                 console.log("Card not added");
                 return { success: false, error: "Card not added" };
             }

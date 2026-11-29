@@ -1,9 +1,17 @@
 import type { APIRoute } from 'astro';
 import { UserListCardHandler } from '../../../handlers/db/UserList/UserListCardHandler';
-import { getSession } from 'auth-astro/server';
+import { getSessionUserId } from '../../../utils/getSessionUserId';
 
 export const POST: APIRoute = async ({ request }) => {
   try {
+    const userId = await getSessionUserId(request);
+    if (userId === null) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
     const formData = await request.formData();
     const listCardId = formData.get('listCardId') as string;
     const listId = formData.get('listId') as string;
@@ -17,13 +25,11 @@ export const POST: APIRoute = async ({ request }) => {
       });
     }
 
-    const session = await getSession(request);
-    console.log("SESSION", session);
-
     console.log(`Removing card ${listCardId}`);
 
     const { success, error } = await UserListCardHandler.remove({
       userListCardId: listCardId,
+      userId: userId,
     });
 
     if (!success) {

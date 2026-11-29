@@ -1,8 +1,17 @@
 import type { APIRoute } from 'astro';
 import { UserListCardHandler } from '../../../handlers/db/UserList/UserListCardHandler';
+import { getSessionUserId } from '../../../utils/getSessionUserId';
 
 export const POST: APIRoute = async ({ request }) => {
   try {
+    const userId = await getSessionUserId(request);
+    if (userId === null) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
     const formData = await request.formData();
     const listCardId = formData.get('listCardId') as string;
     const listId = formData.get('listId') as string;
@@ -32,6 +41,7 @@ export const POST: APIRoute = async ({ request }) => {
       console.log(`Adding card ${cardId} to list ${listId} with lang ${lang}`);
 
       const { success, error } = await UserListCardHandler.add({
+        userId: userId,
         userListId: listId,
         cardId: cardId,
         cardName: cardName,
@@ -51,6 +61,7 @@ export const POST: APIRoute = async ({ request }) => {
       console.log(`Updating card ${cardId} to list ${listId} with lang ${lang}`);
 
       const { success, error } = await UserListCardHandler.update({
+        userId: userId,
         userListCardId: listCardId,
         userListId: listId,
         cardId: cardId,

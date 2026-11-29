@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 
 import { UserListHandler } from "../../handlers/db/UserList/UserListHandler";
+import { getSessionUserId } from "../../utils/getSessionUserId";
 import ListCardGrid from "../../components/list/ListCardGrid.astro";
 import ListCardForm from "../../components/list/ListCardForm.astro";
 
@@ -13,8 +14,11 @@ const { listId } = Astro.params;
 
 // console.log("USER LIST ID", listId);
 
+const userId = (await getSessionUserId(Astro.request)) ?? 0;
+
 const { list, error } = await UserListHandler.get({
   userListId: parseInt(listId as string, 0),
+  userId,
 });
 
 // console.log("LIST", list);

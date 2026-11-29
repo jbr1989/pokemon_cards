@@ -24,7 +24,7 @@ export class UserListHandler {
 			lists = await UserListHandler.db.getUserListAll(userId);
 			if (loadCards){
 				for (const list of lists) {
-					list.cards = await UserListHandler.db.getUserListCards(list.id);
+					list.cards = await UserListHandler.db.getUserListCards(list.id, userId);
 				}
 			}
 		}catch (e) {
@@ -35,20 +35,22 @@ export class UserListHandler {
 	}
 
 	static async get({
-		userListId = 0
+		userListId = 0,
+		userId = 0
 	}:{
-		userListId: number
+		userListId: number,
+		userId: number
 	}): Promise<{ list: UserList | null; error: string | null }> {
 		let list = null;
 		let error: string | null = null;
 
 		try{
 			// FIND LIST in DB
-			list = await UserListHandler.db.getUserList(userListId);
+			list = await UserListHandler.db.getUserList(userListId, userId);
 			// console.log("LIST", list);
 
 			if (list!=null){
-				const cards : UserListCard[] = await UserListHandler.db.getUserListCards(userListId);
+				const cards : UserListCard[] = await UserListHandler.db.getUserListCards(userListId, userId);
 				//console.log("LIST CARDS", cards);
 				list.cards = cards || [];
 				if (list.type=="pokedex"){

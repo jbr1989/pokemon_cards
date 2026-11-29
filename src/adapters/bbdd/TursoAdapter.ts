@@ -127,10 +127,11 @@ export class TursoAdapter implements BBDDInterface {
 
 	async getUserList(
 		id: number,
+		userId: number,
 	): Promise<any> {
 		const result = await turso.execute({
-			sql: "SELECT * FROM lists WHERE id = ?",
-			args: [id],
+			sql: "SELECT * FROM lists WHERE id = ? AND user_id = ?",
+			args: [id, userId],
 		});
 
 		if (result.rows.length === 0) return null;
@@ -141,10 +142,11 @@ export class TursoAdapter implements BBDDInterface {
 
 	async getUserListCards(
 		userListId: number,
+		userId: number,
 	): Promise<UserListCard[]> {
 		const result = await turso.execute({
-			sql: "SELECT * FROM lists_cards_info WHERE listId = ? ORDER BY dexId ASC",
-			args: [userListId],
+			sql: "SELECT * FROM lists_cards_info WHERE listId = ? AND listId IN (SELECT id FROM lists WHERE user_id = ?) ORDER BY dexId ASC",
+			args: [userListId, userId],
 		});
 
 		//console.log("GET USER LIST CARDS", result);
@@ -203,18 +205,18 @@ export class TursoAdapter implements BBDDInterface {
 
 	//#region USER LIST CARD
 
-	async getUserListCard(userListCardId: string): Promise<UserListCard | null> {
+	async getUserListCard(userListCardId: string, userId: number): Promise<UserListCard | null> {
 		try {
 			//console.log("GET USER LIST CARD", userListCardId);
 
 			const result = await turso.execute({
-				sql: "SELECT * FROM lists_cards_info WHERE id = ?",
-				args: [userListCardId],
+				sql: "SELECT * FROM lists_cards_info WHERE id = ? AND listId IN (SELECT id FROM lists WHERE user_id = ?)",
+				args: [userListCardId, userId],
 			});
 
 			//console.log("RESULT", result);
 
-			if (result.length == 0) return null;
+			if (result.rows.length === 0) return null;
 
 			return new UserListCard(
 				result.rows[0].id,
@@ -247,12 +249,13 @@ export class TursoAdapter implements BBDDInterface {
 		stamp: string,
 		foil: string,
 		type: string,
-		image: string
+		image: string,
+		userId: number
 	): Promise<boolean> {
 		try {
 
 		const result = await turso.execute({
-			sql: "INSERT INTO lists_cards (listId, cardId, lang, variant, stamp, foil, type, image_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+			sql: "INSERT INTO lists_cards (listId, cardId, lang, variant, stamp, foil, type, image_url) SELECT ?, ?, ?, ?, ?, ?, ?, ? FROM lists WHERE id = ? AND user_id = ?",
 			args: [
 				userListId,
 				cardId,
@@ -261,11 +264,15 @@ export class TursoAdapter implements BBDDInterface {
 				stamp,
 				foil,
 				type,
-				image
+				image,
+				userListId,
+				userId
 			],
 			});
 
 			// console.log(result);
+
+			if (result.rowsAffected === 0) return false;
 
 			return true;
 		} catch (error) {
@@ -283,12 +290,13 @@ export class TursoAdapter implements BBDDInterface {
 		stamp: string,
 		foil: string,
 		type: string,
-		image: string
+		image: string,
+		userId: number
 	): Promise<boolean> {
 		try {
 
 			const result = await turso.execute({
-			sql: "UPDATE lists_cards SET listId = ?, cardId = ?, lang = ?, variant = ?, stamp = ?, foil = ?, type = ?, image_url = ? WHERE id = ?",
+			sql: "UPDATE lists_cards SET listId = ?, cardId = ?, lang = ?, variant = ?, stamp = ?, foil = ?, type = ?, image_url = ? WHERE id = ? AND listId IN (SELECT id FROM lists WHERE user_id = ?) AND ? IN (SELECT id FROM lists WHERE user_id = ?)",
 			args: [
 				userListId,
 				cardId,
@@ -298,11 +306,16 @@ export class TursoAdapter implements BBDDInterface {
 				foil,
 				type,
 				image,
-				userListCardId
+				userListCardId,
+				userId,
+				userListId,
+				userId
 			],
 			});
 
 			// console.log(result);
+
+			if (result.rowsAffected === 0) return false;
 
 			return true;
 		} catch (error) {
@@ -312,14 +325,17 @@ export class TursoAdapter implements BBDDInterface {
 	}
 
 	async removeUserListCard(
-		id: string
+		id: string,
+		userId: number
 	): Promise<boolean> {
 		try {
 
 			const result = await turso.execute({
-				sql: "DELETE FROM lists_cards WHERE id = ?",
-				args: [id],
+				sql: "DELETE FROM lists_cards WHERE id = ? AND listId IN (SELECT id FROM lists WHERE user_id = ?)",
+				args: [id, userId],
 			});
+
+			if (result.rowsAffected === 0) return false;
 
 			return true;
 

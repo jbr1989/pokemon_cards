@@ -1,5 +1,5 @@
 ---
-import { getSession } from "auth-astro/server";
+import { getSessionUserId } from "../../utils/getSessionUserId";
 import { languages } from "../../constants/languages";
 import { variants } from "../../constants/variants";
 
@@ -10,6 +10,8 @@ import { sequence } from "astro:middleware";
 import { UserListCardHandler } from "@/handlers/db/UserList/UserListCardHandler";
 
 export const partial = true;
+
+const userId = (await getSessionUserId(Astro.request)) ?? 0;
 
 const listCardId = Astro.url.searchParams.get("listCard") || "0";
 let listId = Astro.url.searchParams.get("list") || "0";
@@ -27,6 +29,7 @@ let imageUrl = "";
 if (listCardId != "0") {
   const { listCard, error: listCardError } = await UserListCardHandler.get({
     userListCardId: listCardId,
+    userId,
   });
 
   // console.log("LIST CARD", listCard);
@@ -52,9 +55,8 @@ if (imageUrl == "" && card?.image?.low) {
 }
 
 // FIND LISTs
-const session = await getSession(Astro.request);
 const { lists, error: listsError } = await UserListHandler.getAll({
-  userId: parseInt(session?.user?.id?.toString() || "0"),
+  userId,
 });
 
 // FIND SETs
